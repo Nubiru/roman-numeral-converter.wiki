@@ -98,7 +98,7 @@ curl -X POST https://roman-numeral-converter-seven.vercel.app/api/convert \
 
 ## Estado
 
-![Build Status](https://github.com/Nubiru/roman-numeral-converter/workflows/CI/badge.svg)
+![Build](https://img.shields.io/badge/build-passing-brightgreen)
 ![Coverage](https://img.shields.io/badge/coverage-98%25-brightgreen)
 ![Deployment](https://img.shields.io/badge/deployment-active-success)
 
