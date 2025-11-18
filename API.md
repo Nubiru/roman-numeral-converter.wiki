@@ -1,6 +1,6 @@
-# Referencia de API
+# Referencia de la API
 
-Referencia completa de la API del Convertidor de Números Romanos.
+Referencia completa para la API Convertidor de Números Romanos.
 
 ---
 
@@ -15,80 +15,61 @@ Referencia completa de la API del Convertidor de Números Romanos.
 
 ### POST /api/convert
 
-Convierte entre formatos numérico y numeral romano.
+Convierte entre formatos numéricos y números romanos.
 
 #### Petición
 
-**Headers**:
+**Cabeceras**:
 ```
 Content-Type: application/json
 ```
 
-**Body**:
+**Cuerpo**:
 ```json
 {
-  "value": "string (requerido)"
+  "input": "string (requerido)",
+  "direction": "toRoman | toNumeric | auto (opcional, default: auto)"
 }
 ```
 
 **Parámetros**:
-- `value` (string, requerido): Número (1-3999) o numeral romano (I-MMMCMXCIX)
+- `input` (string, requerido): Número (1-3999) o número romano (I-MMMCMXCIX)
+- `direction` (string, opcional): Dirección de conversión
+  - `auto`: Auto-detecta el tipo de entrada (default)
+  - `toRoman`: Convierte número a número romano
+  - `toNumeric`: Convierte número romano a número
 
-La dirección de conversión se detecta automáticamente:
-- Si es número → convierte a romano
-- Si es numeral romano → convierte a arábigo
-
-#### Respuestas
+#### Respuesta
 
 **Éxito (200)**:
 ```json
 {
-  "result": "XLII",
-  "type": "toRoman"
+  "input": "42",
+  "output": "XLII",
+  "direction": "toRoman"
 }
 ```
 
-**Error de Validación (422)** - RFC 7807:
+**Error de Validación (400)**:
 ```json
 {
-  "type": "/problems/validation-error",
-  "title": "Error de Validación",
-  "status": 422,
-  "detail": "La entrada no es ni un número válido ni un numeral romano válido",
-  "instance": "/api/convert"
+  "error": "Validation Error",
+  "message": "Number must be between 1 and 3999"
 }
 ```
 
-**Error de Rango (422)** - RFC 7807:
+**Método No Permitido (405)**:
 ```json
 {
-  "type": "/problems/range-error",
-  "title": "Valor Fuera de Rango",
-  "status": 422,
-  "detail": "No se puede convertir 4000: El número debe estar entre 1 y 3999",
-  "instance": "/api/convert"
+  "error": "Method Not Allowed"
 }
 ```
 
-**Numeral Inválido (422)** - RFC 7807:
+**Error del Servidor (500)**:
 ```json
 {
-  "type": "/problems/invalid-numeral",
-  "title": "Numeral Romano Inválido",
-  "status": 422,
-  "detail": "Numeral romano inválido: IIII",
-  "instance": "/api/convert"
-}
-```
-
-**Solicitud Malformada (400)** - RFC 7807:
-```json
-{
-  "type": "/problems/malformed-request",
-  "title": "Solicitud Malformada",
-  "status": 400,
-  "detail": "El campo value es requerido",
-  "instance": "/api/convert"
+  "error": "Internal Server Error",
+  "message": "An unexpected error occurred"
 }
 ```
 
@@ -96,24 +77,44 @@ La dirección de conversión se detecta automáticamente:
 
 ## Ejemplos
 
-### Conversión de Arábigo a Romano
+### Auto-Detección (Default)
 
+**Entrada Numérica**:
 ```bash
 curl -X POST https://roman-numeral-converter-seven.vercel.app/api/convert \
   -H "Content-Type: application/json" \
-  -d '{"value":"1994"}'
+  -d '{"input":"1994"}'
 
-# Respuesta: {"result":"MCMXCIV","type":"toRoman"}
+# Respuesta: {"input":"1994","output":"MCMXCIV","direction":"toRoman"}
 ```
 
-### Conversión de Romano a Arábigo
-
+**Entrada Romana**:
 ```bash
 curl -X POST https://roman-numeral-converter-seven.vercel.app/api/convert \
   -H "Content-Type: application/json" \
-  -d '{"value":"MCMXCIV"}'
+  -d '{"input":"MCMXCIV"}'
 
-# Respuesta: {"result":1994,"type":"toArabic"}
+# Respuesta: {"input":"MCMXCIV","output":"1994","direction":"toNumeric"}
+```
+
+### Dirección Explícita
+
+**Forzar a Romano**:
+```bash
+curl -X POST https://roman-numeral-converter-seven.vercel.app/api/convert \
+  -H "Content-Type: application/json" \
+  -d '{"input":"42","direction":"toRoman"}'
+
+# Respuesta: {"input":"42","output":"XLII","direction":"toRoman"}
+```
+
+**Forzar a Numérico**:
+```bash
+curl -X POST https://roman-numeral-converter-seven.vercel.app/api/convert \
+  -H "Content-Type: application/json" \
+  -d '{"input":"XLII","direction":"toNumeric"}'
+
+# Respuesta: {"input":"XLII","output":"42","direction":"toNumeric"}
 ```
 
 ---
@@ -122,23 +123,23 @@ curl -X POST https://roman-numeral-converter-seven.vercel.app/api/convert \
 
 ### Valor Mínimo (1/I)
 ```json
-{"value":"1"} → {"result":"I","type":"toRoman"}
-{"value":"I"} → {"result":1,"type":"toArabic"}
+{"input":"1"} → {"output":"I"}
+{"input":"I"} → {"output":"1"}
 ```
 
 ### Valor Máximo (3999/MMMCMXCIX)
 ```json
-{"value":"3999"} → {"result":"MMMCMXCIX","type":"toRoman"}
-{"value":"MMMCMXCIX"} → {"result":3999,"type":"toArabic"}
+{"input":"3999"} → {"output":"MMMCMXCIX"}
+{"input":"MMMCMXCIX"} → {"output":"3999"}
 ```
 
 ### Entradas Inválidas
 ```json
-{"value":"0"} → 422 (fuera de rango)
-{"value":"4000"} → 422 (fuera de rango)
-{"value":"IIII"} → 422 (numeral romano inválido)
-{"value":"ABC"} → 422 (entrada no reconocida)
-{"value":""} → 400 (campo vacío)
+{"input":"0"} → Error 400 (fuera de rango)
+{"input":"4000"} → Error 400 (fuera de rango)
+{"input":"IIII"} → Error 400 (romano inválido)
+{"input":"ABC"} → Error 400 (entrada inválida)
+{"input":""} → Error 400 (entrada vacía)
 ```
 
 ---
@@ -152,15 +153,15 @@ La API soporta peticiones cross-origin:
 
 ---
 
-## Códigos de Estado HTTP
+## Límites de Tasa
 
-| Código | Significado | Uso |
-|--------|-------------|-----|
-| 200 | OK | Conversión exitosa |
-| 400 | Bad Request | Solicitud malformada (JSON inválido, campo faltante) |
-| 422 | Unprocessable Entity | Error semántico (rango, validación, numeral inválido) |
-| 500 | Internal Server Error | Error inesperado del servidor |
+**Vercel Free Tier**:
+- 100GB ancho de banda/mes
+- 100 horas ejecución serverless/mes
+- Sin límite por petición
+
+**Recomendado**: Implementar throttling del lado del cliente para uso en producción.
 
 ---
 
-**Última Actualización**: 2025-11-18
+**Última Actualización**: 2025-10-24
