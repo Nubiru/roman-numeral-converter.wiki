@@ -1,11 +1,7 @@
-# Autor: Gabriel Osemberg
-
 # Convertidor de Números Romanos
 
 **Vercel**: [https://roman-numeral-converter-seven.vercel.app](https://roman-numeral-converter-seven.vercel.app)
-
-**Netlify**: [https://roman-numeral-converter.netlify.app](https://roman-numeral-converter.netlify.app) *(próximamente)*
-
+**Netlify**: [https://numeral-converter-gabriel.netlify.app](https://numeral-converter-gabriel.netlify.app)
 **Repositorio**: [GitHub](https://github.com/Nubiru/roman-numeral-converter)
 
 ---
@@ -67,10 +63,11 @@ curl -X POST https://roman-numeral-converter-seven.vercel.app/api/convert \
 
 ## Documentación
 
-- **[Referencia de API](API-Reference)** - Endpoints, formatos de petición/respuesta
-- **[Arquitectura](Architecture)** - Diseño del sistema y capas DDD
+- **[API](API)** - Endpoints, formatos de petición/respuesta
+- **[Arquitectura](Arquitectura)** - Diseño del sistema y capas DDD
+- **[Estructura](Estructura)** - Árbol de directorios y convenciones
 - **[RFC 7807](RFC-7807)** - Estándar Problem Details para errores
-- **[Estrategia de Testing](Testing-Strategy)** - Enfoque TDD y cobertura
+- **[Testing](Testing)** - Enfoque TDD y cobertura
 
 ---
 
